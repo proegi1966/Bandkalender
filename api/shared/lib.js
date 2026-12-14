@@ -99,4 +99,15 @@ function cleanEvent(e) {
   return { date: e.date, title: txt(e.title, 60), from: f, to: t };
 }
 
-module.exports = { BAND, httpErr, json, randKey, getJson, putJson, update, keys, auth, loadData, view, EMPTY, cleanEntry, cleanEvent };
+// alle Tage von a bis b (einschließlich) als JJJJ-MM-TT
+function dateRange(a, b, max) {
+  if (!ISO.test(String(a)) || !ISO.test(String(b)) || b <= a) throw httpErr(400, 'Zeitraum ungültig.');
+  const out = [];
+  for (let t = Date.parse(a + 'T00:00:00Z'), end = Date.parse(b + 'T00:00:00Z'); t <= end; t += 86400000) {
+    out.push(new Date(t).toISOString().slice(0, 10));
+    if (out.length > max) throw httpErr(400, 'Zeitraum zu lang (höchstens 3 Monate).');
+  }
+  return out;
+}
+
+module.exports = { dateRange, BAND, httpErr, json, randKey, getJson, putJson, update, keys, auth, loadData, view, EMPTY, cleanEntry, cleanEvent };

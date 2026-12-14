@@ -348,3 +348,10 @@ a.primary.wa{background:#25D366;color:#0B3B1E;display:flex;align-items:center;ju
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pick button{min-height:48px;border:1px solid #CBD2DC;border-radius:12px;background:#fff;font-size:15px;font-weight:600;color:var(--navy)}
 .pick button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* Zeitraum */
+.drow{display:flex;gap:10px;align-items:flex-end}
+.drow .fld{flex:1;min-width:0}
+.rbtn{flex:none;min-height:48px;padding:0 14px;border:2px solid #CBD2DC;border-radius:12px;background:#fff;color:var(--navy);font-size:15px;font-weight:700}
+.rbtn[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);color:#fff}
+.ent .grp{display:block;font-size:11px;color:#6B7280;font-weight:500}

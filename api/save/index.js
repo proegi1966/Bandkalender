@@ -15,9 +15,25 @@ module.exports = async function (context, req) {
         if (b.entry.id && !old) throw L.httpErr(404, 'Eintrag nicht gefunden – evtl. schon gelöscht.');
         if (old && !a.master && old.who !== a.who) throw L.httpErr(403, 'Nur eigene Einträge änderbar.');
         if (old && !a.master) e.who = old.who;
-        const rec = Object.assign({ id: old ? old.id : L.randKey(10) }, e, { ts: now, by });
+        const rec = Object.assign({ id: old ? old.id : L.randKey(10) }, e, old && old.grp ? { grp: old.grp } : {}, { ts: now, by });
         d.entries = d.entries.filter(x => x.id !== rec.id).concat(rec);
         return rec;
+      }
+      if (b.op === 'putRange') {
+        // gleicher Eintrag für jeden Tag von entry.date bis dateTo (höchstens 93 Tage)
+        const e = L.cleanEntry(b.entry, a);
+        const days = L.dateRange(e.date, b.dateTo, 93);
+        const grp = L.randKey(10), recs = days.map(date => Object.assign({ id: L.randKey(10) }, e, { date, grp, ts: now, by }));
+        d.entries = d.entries.concat(recs);
+        return { first: recs[0], count: recs.length, grp };
+      }
+      if (b.op === 'delGroup') {
+        const grp = String(b.grp || '');
+        const recs = d.entries.filter(x => x.grp && x.grp === grp);
+        if (!recs.length) throw L.httpErr(404, 'Zeitraum nicht gefunden.');
+        if (!a.master && recs.some(x => x.who !== a.who)) throw L.httpErr(403, 'Nur eigene Einträge löschbar.');
+        d.entries = d.entries.filter(x => x.grp !== grp);
+        return { first: recs[0], count: recs.length };
       }
       if (b.op === 'delEntry') {
         const old = d.entries.find(x => x.id === b.id);

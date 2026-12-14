@@ -308,8 +308,8 @@
     info.es.slice().sort((a, b) => a.who - b.who || a.from - b.from).forEach(e => {
       list += '<div class="apl ent"><i class="dotc" style="background:var(--' + e.type + ')"></i>' +
         '<span class="t" style="width:auto;min-width:96px">' + hm(e.from) + '–' + hm(e.to) + '</span>' +
-        '<span class="x">' + (newIds.indexOf(e.id) >= 0 ? '🖕 ' : '') + '<b>' + esc(BAND[e.who].name) + '</b> ' + (e.type === 'g' ? 'kann' : 'kann nicht') + (e.note ? ' · ' + esc(e.note) : '') + '</span>' +
-        (e.who === state.me || isMaster() ? '<span class="apact"><button type="button" class="mini" data-edit="' + e.id + '" aria-label="Bearbeiten">✎</button><button type="button" class="mini" data-del="' + e.id + '" aria-label="Löschen">🗑</button></span>' : '') + '</div>';
+        '<span class="x">' + (newIds.indexOf(e.id) >= 0 ? '🖕 ' : '') + '<b>' + esc(BAND[e.who].name) + '</b> ' + (e.type === 'g' ? 'kann' : 'kann nicht') + (e.note ? ' · ' + esc(e.note) : '') + (e.grp ? '<small class="grp">Zeitraum ' + esc(grpSpan(e.grp)) + '</small>' : '') + '</span>' +
+        (e.who === state.me || isMaster() ? '<span class="apact"><button type="button" class="mini" data-edit="' + e.id + '" aria-label="Bearbeiten">✎</button><button type="button" class="mini" data-del="' + e.id + '"' + (e.grp ? ' data-grp="' + e.grp + '"' : '') + ' aria-label="Löschen">🗑</button></span>' : '') + '</div>';
     });
     overlay('<div class="ph"><div><h2>' + longDate(iso) + '</h2><div class="sub">' + (info.ev.length ? 'Sondertermin – wer kann?' : 'Wer kann wann?') + '</div></div>' + closeBtn + '</div>' + evHtml +
       (info.es.length ? bigTimeline(info, info.ev.length > 0) : '') + res +
@@ -334,10 +334,27 @@
         try { old = await send({ op: 'delEntry', id: b.dataset.del }); } catch (e) { b.textContent = '⚠'; b.title = e.message; return; }
         askShare('🎸 Bandkalender: Eintrag von ' + BAND[old.who].name + ' am ' + sd(iso) + ' (' + (old.type === 'g' ? 'kann' : 'kann nicht') + ', ' + rng(old) + ') gelöscht' + matchLine(iso), iso);
       }
-      else { b.dataset.sure = '1'; b.textContent = 'Löschen?'; }
+      else {
+        b.dataset.sure = '1'; b.textContent = b.dataset.grp ? 'nur Tag' : 'Löschen?';
+        if (b.dataset.grp) {
+          const g = document.createElement('button'); g.type = 'button'; g.className = 'mini'; g.textContent = 'ganzer Zeitraum';
+          b.after(g);
+          g.onclick = async () => {
+            const span = grpSpan(b.dataset.grp); g.disabled = true; b.disabled = true;
+            let r;
+            try { r = await send({ op: 'delGroup', grp: b.dataset.grp }); } catch (e) { g.textContent = '⚠ ' + e.message; return; }
+            const x = r.first;
+            askShare('🎸 Bandkalender: Zeitraum von ' + BAND[x.who].name + ' (' + span + ', ' + (x.type === 'g' ? 'kann' : 'kann nicht') + ') gelöscht', iso);
+          };
+        }
+      }
     });
     $('sheet').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEntry(iso, state.entries.find(e => e.id === b.dataset.edit)));
   }
+
+  function addDays(iso, n) { const [Y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(Y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
+  function dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+  function grpSpan(g) { const ds = state.entries.filter(e => e.grp === g).map(e => e.date).sort(); return ds.length ? sd(ds[0]) + '–' + sd(ds[ds.length - 1]) : ''; }
 
   function openEntry(iso, ed) {
     const type = ed ? ed.type : 'g';
@@ -347,7 +364,9 @@
       '<div class="kind"><label class="g"><input type="radio" name="k" value="g"' + (type === 'g' ? ' checked' : '') + '>✓ Ich kann</label>' +
       '<label class="r"><input type="radio" name="k" value="r"' + (type === 'r' ? ' checked' : '') + '>✕ Ich kann nicht</label>' +
       (isMaster() && !ed ? '<label class="e"><input type="radio" name="k" value="e">★ Sondertermin</label>' : '') + '</div>' +
-      '<div class="fld"><label for="fd">Datum</label><input type="date" id="fd" value="' + (ed ? ed.date : iso) + '" required></div>' +
+      '<div class="drow"><div class="fld"><label for="fd" id="fdl">Datum</label><input type="date" id="fd" value="' + (ed ? ed.date : iso) + '" required></div>' +
+      (ed ? '' : '<button type="button" class="rbtn" id="frg" aria-pressed="false">Zeitraum</button>') + '</div>' +
+      (ed ? '' : '<div class="fld" id="fd2w" hidden><label for="fd2">bis einschließlich</label><input type="date" id="fd2" value="' + addDays(iso, 1) + '"></div>') +
       '<label class="chk"><input type="checkbox" id="fa"' + (allDay ? ' checked' : '') + '> ganzer Tag</label>' +
       '<div class="two" id="ftimes"><div class="fld"><label for="ff">von</label><input type="time" id="ff" step="900" value="' + (ed ? hm(ed.from) : '17:00') + '"></div>' +
       '<div class="fld"><label for="ft">bis</label><input type="time" id="ft" step="900" value="' + (ed ? (ed.to >= 1440 ? '00:00' : hm(ed.to)) : '19:30') + '"></div></div>' +
@@ -356,6 +375,12 @@
       '<div class="err" id="fe"></div><button class="primary" type="button" id="efSave">Speichern</button></form>');
     const sync = () => { $('ftimes').style.display = $('fa').checked ? 'none' : ''; };
     $('fa').onchange = sync; sync();
+    if ($('frg')) $('frg').onclick = () => {
+      const on = $('frg').getAttribute('aria-pressed') !== 'true';
+      $('frg').setAttribute('aria-pressed', on); $('fd2w').hidden = !on; $('fdl').textContent = on ? 'vom' : 'Datum';
+      if (on && $('fd2').value <= $('fd').value) $('fd2').value = addDays($('fd').value, 1);
+      if (on && document.querySelector('input[name=k]:checked').value === 'r') { $('fa').checked = true; sync(); }
+    };
     $('ef').querySelectorAll('input[name=k]').forEach(r => r.onchange = () => { if (r.value === 'e' && r.checked) openEvent($('fd').value || iso); });
     const doSave = async () => {
       const date = $('fd').value, k = document.querySelector('input[name=k]:checked').value;
@@ -366,6 +391,19 @@
         if (to <= from) { $('fe').textContent = '„bis“ muss nach „von“ liegen.'; return; }
       }
       if (!date) { $('fe').textContent = 'Bitte ein Datum wählen.'; return; }
+      const range = $('frg') && $('frg').getAttribute('aria-pressed') === 'true';
+      if (range) {
+        const date2 = $('fd2').value;
+        if (!date2 || date2 <= date) { $('fe').textContent = '„bis“-Datum muss nach dem Startdatum liegen.'; return; }
+        if (dayDiff(date, date2) > 92) { $('fe').textContent = 'Höchstens 3 Monate am Stück.'; return; }
+        const btn = $('efSave'); btn.disabled = true; btn.textContent = 'Speichere …';
+        let r;
+        try { r = await send({ op: 'putRange', entry: { who: state.me, date, type: k, from, to, note: $('fn').value.trim() }, dateTo: date2 }); }
+        catch (e) { $('fe').textContent = e.message; btn.disabled = false; btn.textContent = 'Speichern'; return; }
+        const x = r.first;
+        askShare('🎸 Bandkalender: ' + BAND[x.who].name + (x.type === 'g' ? ' kann' : ' kann nicht') + ' vom ' + sd(date) + ' bis ' + sd(date2) + ', ' + rng(x) + (x.note ? ' (' + x.note + ')' : ''), date);
+        return;
+      }
       const btn = $('efSave'); btn.disabled = true; btn.textContent = 'Speichere …';
       let rec;
       try { rec = await send({ op: 'putEntry', entry: { id: ed ? ed.id : undefined, who: ed ? ed.who : state.me, date, type: k, from, to, note: $('fn').value.trim() } }); }
