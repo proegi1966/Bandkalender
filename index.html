@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="robots" content="noindex, nofollow">
+<title>Bandkalender</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bandkalender">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <span class="logo"><img class="blogo" src="/logo.png" alt="Evil Dick"></span><span class="title"><span class="brand"><span class="bword">Bandkalender</span> <span id="yearLbl"></span></span></span>
+    <nav class="tabs" id="tabs" aria-label="Ansicht"></nav>
+    <div class="actions">
+      <button type="button" id="btnNew" class="who nwbtn" hidden></button><button type="button" id="btnWho" class="who" hidden></button>
+      <button type="button" id="btnAdd" class="btn-light" hidden>+ Eintrag</button>
+    </div>
+  </header>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <main id="main"></main>
+</div>
+<div id="sheet" class="overlay" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
