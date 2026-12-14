@@ -212,15 +212,17 @@
         const iso = isoOf(Y, m, d), wd = new Date(Y, m, d).getDay(), info = dayInfo(iso);
         let cls = wd === 0 ? 'sun wkend' : '';
         if (iso === todayIso()) cls += ' today';
+        // PR = alle Pflicht-Musiker (ohne Paulette) haben grün eingetragen, PRm = Match, aber noch nicht alle
+        const core = BAND.filter(x => !x.opt).length, full = info.gs === core;
         const mk = info.ev.length ? '<span class="mk gig" title="' + esc(info.ev.map(evLabel).join(', ')) + '">Gig</span>'
-          : info.match.length ? '<span class="mk pr" title="Probe möglich: ' + info.match.map(([a, b]) => hm(a) + '–' + hm(b)).join(', ') + '">PR</span>' : '<span class="mk"></span>';
+          : info.match.length ? (full ? '<span class="mk pr" title="Probe – alle ' + core + ': ' : '<span class="mk prm" title="Probe möglich – ' + info.gs + ' von ' + core + ': ') + info.match.map(([a, b]) => hm(a) + '–' + hm(b)).join(', ') + '">' + (full ? 'PR' : 'PRm') + '</span>' : '<span class="mk"></span>';
         h += '<button type="button" class="row ' + cls + (d === 1 ? ' first' : '') + '" data-d="' + iso + '" aria-label="' + d + '. ' + MON[m] + (info.ev.length ? ', Gig' : info.match.length ? ', Probe möglich' : '') + '">' +
           '<span class="fer"></span><span class="lbl cell bs be">' + d + ' ' + WD[wd] + '</span><span class="gap"></span>' + chipsFor(info) + '<span class="gap"></span>' + mk + '</button>';
       }
       h += '</div>';
     }
     h += '</div></div><div class="legend"><span><i class="sw" style="background:var(--g-bg)"></i>kann</span><span><i class="sw" style="background:var(--r-bg)"></i>kann nicht</span>' +
-      '<span><span class="mk gig" style="height:14px;line-height:14px">Gig</span> Sondertermin</span><span><span class="mk pr" style="height:14px;line-height:14px">PR</span> Probe möglich (Match)</span><span>Tag antippen für Details</span></div>';
+      '<span><span class="mk gig" style="height:14px;line-height:14px">Gig</span> Sondertermin</span><span><span class="mk pr" style="height:14px;line-height:14px">PR</span> Probe (alle 5 können)</span><span><span class="mk prm" style="height:14px;line-height:14px">PRm</span> Probe möglich (Match, noch nicht alle eingetragen)</span><span>Tag antippen für Details</span></div>';
     $('main').innerHTML = h;
   }
 

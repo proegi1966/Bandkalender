@@ -308,7 +308,9 @@ a.primary.wa{background:#25D366;color:#0B3B1E;display:flex;align-items:center;ju
 .simb button{background:#fff;color:var(--navy);border:none}
 .mk{flex:none;width:20px;height:auto;align-self:stretch;margin:2px 0;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;border-radius:3px;letter-spacing:-.02em}
 .mk.gig{background:#111;color:#fff}
-.mk.pr{background:#1E63D6;color:#fff}
+.mk.pr{background:#2F9E44;color:#fff}
+.mk.prm{background:#F5C518;color:#3A2E00;font-size:7px;letter-spacing:-.04em}
+.legend .mk.prm{width:28px}
 .legend .mk{display:inline-flex;width:22px}
 @media (min-width:1500px){ .ygrid .mk{width:22px;font-size:9px} }
 .ygrid{--chipw:11px;gap:12px;min-width:0 !important;grid-template-columns:repeat(12,minmax(138px,1fr)) !important}
